@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PromptPilot AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#10131c;color:#f1f3fa;
+  font-family:Arial,"Microsoft YaHei",sans-serif;
+}
+header{
+  padding:25px 7%;border-bottom:1px solid #292e3d;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.logo{font-size:24px;font-weight:bold;color:#a99bff}
+main{max-width:1000px;margin:45px auto;padding:0 20px}
+h1{font-size:32px;margin-bottom:8px}
+.sub{color:#9ba3b7;margin-bottom:30px}
+.panel{
+  background:#191e2b;border:1px solid #30364a;
+  border-radius:12px;padding:22px;margin-bottom:25px;
+}
+input,textarea,select{
+  width:100%;padding:12px;margin:8px 0 15px;
+  background:#101522;color:white;
+  border:1px solid #394158;border-radius:7px;
+  font-size:14px;
+}
+textarea{min-height:110px;resize:vertical}
+button{
+  border:0;border-radius:7px;padding:11px 17px;
+  cursor:pointer;font-weight:bold;
+}
+.primary{background:#7663e9;color:white}
+.secondary{background:#30394e;color:white}
+.danger{background:#60313b;color:#ffd5da}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap}
+.toolbar input{flex:1;min-width:180px}
+.card{
+  background:#191e2b;border:1px solid #30364a;
+  border-radius:10px;padding:18px;margin-bottom:13px;
+}
+.card h3{margin:0 0 10px}
+.tag{
+  display:inline-block;background:#302a52;color:#c8bbff;
+  padding:5px 9px;border-radius:15px;font-size:12px;
+}
+.content{color:#c1c8d7;white-space:pre-wrap;line-height:1.6}
+.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
+.empty{text-align:center;color:#929bb0;padding:35px}
+footer{text-align:center;color:#777f92;padding:35px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✦ PromptPilot AI</div>
+  <span>Open Source · v0.1.0</span>
+</header>
+
+<main>
+  <h1>你的 AI 提示词工作台</h1>
+  <p class="sub">Organize, manage and reuse your AI prompts.</p>
+
+  <section class="panel">
+    <h2>＋ 添加新提示词</h2>
+    <label>提示词名称</label>
+    <input id="title" placeholder="例如：AI 英文写作助手">
+
+    <label>分类</label>
+    <select id="category">
+      <option>写作</option>
+      <option>编程</option>
+      <option>学习</option>
+      <option>工作</option>
+      <option>创意</option>
+      <option>其他</option>
+    </select>
+
+    <label>提示词内容</label>
+    <textarea id="content" placeholder="在这里输入你的 AI 提示词..."></textarea>
+
+    <button class="primary" onclick="addPrompt()">保存提示词</button>
+  </section>
+
+  <h2>我的提示词库</h2>
+  <div class="toolbar">
+    <input id="search" placeholder="搜索提示词..." oninput="render()">
+    <select id="filter" onchange="render()">
+      <option value="全部">全部分类</option>
+      <option>写作</option>
+      <option>编程</option>
+      <option>学习</option>
+      <option>工作</option>
+      <option>创意</option>
+      <option>其他</option>
+    </select>
+  </div>
+
+  <div id="list"></div>
+</main>
+
+<footer>PromptPilot AI · Built for the open-source community.</footer>
+
+<script>
+let prompts = JSON.parse(
+  localStorage.getItem("promptpilot-data") || "[]"
+);
+
+function save(){
+  localStorage.setItem(
+    "promptpilot-data",JSON.stringify(prompts)
+  );
+}
+
+function addPrompt(){
+  const title=document.getElementById("title").value.trim();
+  const content=document.getElementById("content").value.trim();
+  const category=document.getElementById("category").value;
+
+  if(!title || !content){
+    alert("请填写提示词名称和内容！");
+    return;
+  }
+
+  prompts.unshift({
+    id:Date.now(),
+    title,content,category
+  });
+
+  save();
+  document.getElementById("title").value="";
+  document.getElementById("content").value="";
+  render();
+  alert("提示词保存成功！");
+}
+
+function removePrompt(id){
+  if(!confirm("确定删除这条提示词吗？")) return;
+  prompts=prompts.filter(p=>p.id!==id);
+  save();
+  render();
+}
+
+async function copyPrompt(id){
+  const p=prompts.find(x=>x.id===id);
+  if(!p)return;
+  try{
+    await navigator.clipboard.writeText(p.content);
+    alert("复制成功！");
+  }catch(e){
+    alert("复制失败，请检查浏览器权限。");
+  }
+}
+
+function render(){
+  const q=document.getElementById("search").value.toLowerCase();
+  const f=document.getElementById("filter").value;
+  const list=document.getElementById("list");
+
+  const result=prompts.filter(p=>
+    (p.title+" "+p.content).toLowerCase().includes(q) &&
+    (f==="全部" || p.category===f)
+  );
+
+  if(!result.length){
+    list.innerHTML='<div class="empty">还没有提示词，试着添加第一条吧！</div>';
+    return;
+  }
+
+  list.innerHTML=result.map(p=>`
+    <article class="card">
+      <h3>${escapeHTML(p.title)}</h3>
+      <span class="tag">${escapeHTML(p.category)}</span>
+      <p class="content">${escapeHTML(p.content)}</p>
+      <div class="actions">
+        <button class="primary" onclick="copyPrompt(${p.id})">复制提示词</button>
+        <button class="danger" onclick="removePrompt(${p.id})">删除</button>
+      </div>
+    </article>
+  `).join("");
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+render();
+</script>
+</body>
+</html>
