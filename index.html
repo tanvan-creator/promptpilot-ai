@@ -1,195 +1,281 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PromptPilot AI</title>
+<meta name="description" content="PromptPilot AI is a simple, privacy-friendly open-source prompt library. Organize, search, edit, and back up your AI prompts.">
+<meta name="theme-color" content="#10131c">
+<title>PromptPilot AI — Your AI Prompt Workspace</title>
 <style>
+:root{color-scheme:dark;--bg:#10131c;--panel:#191e2b;--panel2:#202638;--line:#30394e;--text:#f1f3fa;--muted:#a3abc0;--accent:#8b78ff;--accent2:#6d5ce7;--danger:#ef7180;--green:#62d6a3}
 *{box-sizing:border-box}
-body{
-  margin:0;background:#10131c;color:#f1f3fa;
-  font-family:Arial,"Microsoft YaHei",sans-serif;
-}
-header{
-  padding:25px 7%;border-bottom:1px solid #292e3d;
-  display:flex;justify-content:space-between;align-items:center;
-}
-.logo{font-size:24px;font-weight:bold;color:#a99bff}
-main{max-width:1000px;margin:45px auto;padding:0 20px}
-h1{font-size:32px;margin-bottom:8px}
-.sub{color:#9ba3b7;margin-bottom:30px}
-.panel{
-  background:#191e2b;border:1px solid #30364a;
-  border-radius:12px;padding:22px;margin-bottom:25px;
-}
-input,textarea,select{
-  width:100%;padding:12px;margin:8px 0 15px;
-  background:#101522;color:white;
-  border:1px solid #394158;border-radius:7px;
-  font-size:14px;
-}
-textarea{min-height:110px;resize:vertical}
-button{
-  border:0;border-radius:7px;padding:11px 17px;
-  cursor:pointer;font-weight:bold;
-}
-.primary{background:#7663e9;color:white}
-.secondary{background:#30394e;color:white}
-.danger{background:#60313b;color:#ffd5da}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap}
-.toolbar input{flex:1;min-width:180px}
-.card{
-  background:#191e2b;border:1px solid #30364a;
-  border-radius:10px;padding:18px;margin-bottom:13px;
-}
-.card h3{margin:0 0 10px}
-.tag{
-  display:inline-block;background:#302a52;color:#c8bbff;
-  padding:5px 9px;border-radius:15px;font-size:12px;
-}
-.content{color:#c1c8d7;white-space:pre-wrap;line-height:1.6}
-.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
-.empty{text-align:center;color:#929bb0;padding:35px}
-footer{text-align:center;color:#777f92;padding:35px}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#28234c 0,transparent 48%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,"Microsoft YaHei",sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+header{border-bottom:1px solid #ffffff14;background:#10131cdd;backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}
+.header-inner{max-width:1100px;margin:auto;padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-size:20px;font-weight:800;letter-spacing:-.5px;color:#b7aaff}.brand span{color:#fff}
+.version{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:6px 10px}
+main{max-width:1100px;margin:42px auto;padding:0 22px 50px}
+.hero{margin-bottom:26px}.eyebrow{color:#b7aaff;text-transform:uppercase;letter-spacing:1.8px;font-size:11px;font-weight:800}
+h1{font-size:clamp(27px,4vw,38px);margin:9px 0 8px;letter-spacing:-1px}
+.subtitle{color:var(--muted);margin:0;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.stat{background:#ffffff08;border:1px solid var(--line);border-radius:13px;padding:15px 17px}
+.stat strong{display:block;font-size:23px}.stat span{font-size:12px;color:var(--muted)}
+.panel{background:linear-gradient(145deg,#1d2333,#171c29);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0;box-shadow:0 14px 45px #0002}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+h2{font-size:18px;margin:0}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+label{display:block;font-size:13px;color:#d5d9e6;margin:0 0 7px}
+input,textarea,select{width:100%;background:#101522;color:var(--text);border:1px solid #39445c;border-radius:9px;padding:12px 13px;outline:none;margin:0 0 15px}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8b78ff20}
+textarea{min-height:125px;resize:vertical;line-height:1.55}
+.btn{border:1px solid transparent;border-radius:9px;padding:10px 14px;font-size:13px;font-weight:700;transition:.15s}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.secondary{background:#2b3449;color:#edf0fa;border-color:#3a455e}
+.ghost{background:transparent;color:#c8cde0;border-color:var(--line)}
+.danger{background:#482b38;color:#ffc4ce;border-color:#704050}
+.small{padding:7px 10px;font-size:12px}
+.form-actions,.toolbar,.card-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.toolbar{margin:14px 0 17px}
+.toolbar input{flex:1;min-width:190px;margin:0}
+.toolbar select{width:auto;min-width:145px;margin:0}
+.toolbar .btn{white-space:nowrap}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:30px 0 12px}
+.section-title p{color:var(--muted);font-size:13px;margin:5px 0 0}
+.prompt-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.prompt-card{background:#191e2b;border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0}
+.card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.prompt-card h3{font-size:16px;margin:0 0 9px;overflow-wrap:anywhere}
+.tag{display:inline-block;background:#302a52;color:#d0c7ff;border:1px solid #51467d;padding:4px 9px;border-radius:20px;font-size:11px}
+.favorite{border:0;background:transparent;color:#8d96ad;font-size:19px;padding:0 3px}
+.favorite.active{color:#ffd36e}
+.prompt-content{color:#c2c9d9;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:13px;max-height:145px;overflow:auto;margin:14px 0}
+.card-meta{font-size:11px;color:#8791a8;margin-top:10px}
+.card-actions{border-top:1px solid #ffffff10;padding-top:13px}
+.empty{grid-column:1/-1;text-align:center;padding:42px 15px;color:var(--muted);border:1px dashed #414b63;border-radius:13px}
+.empty strong{display:block;color:#e5e8f2;margin-bottom:7px}
+.notice{font-size:12px;line-height:1.6;color:var(--muted);margin-top:13px}
+.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#252d40;border:1px solid #46516a;color:#fff;border-radius:10px;padding:11px 16px;z-index:10;transition:.2s;box-shadow:0 8px 30px #0006}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:#778198;font-size:12px;padding:28px 15px 35px}
+footer a{color:#b7aaff;text-decoration:none}
+.hidden{display:none!important}
+@media(max-width:700px){main{margin:28px auto;padding:0 15px 35px}.header-inner{padding:14px 15px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:19px}.field-grid,.prompt-list{grid-template-columns:1fr}.panel{padding:17px}.toolbar select{flex:1}.toolbar .btn{flex:1}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">✦ PromptPilot AI</div>
-  <span>Open Source · v0.1.0</span>
-</header>
-
+<header><div class="header-inner"><div class="brand">✦ <span>PromptPilot</span> AI</div><div class="version">Open Source · v0.2.0</div></div></header>
 <main>
-  <h1>你的 AI 提示词工作台</h1>
-  <p class="sub">Organize, manage and reuse your AI prompts.</p>
-
-  <section class="panel">
-    <h2>＋ 添加新提示词</h2>
-    <label>提示词名称</label>
-    <input id="title" placeholder="例如：AI 英文写作助手">
-
-    <label>分类</label>
-    <select id="category">
-      <option>写作</option>
-      <option>编程</option>
-      <option>学习</option>
-      <option>工作</option>
-      <option>创意</option>
-      <option>其他</option>
-    </select>
-
-    <label>提示词内容</label>
-    <textarea id="content" placeholder="在这里输入你的 AI 提示词..."></textarea>
-
-    <button class="primary" onclick="addPrompt()">保存提示词</button>
+  <section class="hero">
+    <div class="eyebrow">Your personal prompt library</div>
+    <h1>你的 AI 提示词工作台</h1>
+    <p class="subtitle">整理、搜索、复用你的 AI 提示词。简单、轻量，数据保存在自己的浏览器中。</p>
   </section>
 
-  <h2>我的提示词库</h2>
-  <div class="toolbar">
-    <input id="search" placeholder="搜索提示词..." oninput="render()">
-    <select id="filter" onchange="render()">
-      <option value="全部">全部分类</option>
-      <option>写作</option>
-      <option>编程</option>
-      <option>学习</option>
-      <option>工作</option>
-      <option>创意</option>
-      <option>其他</option>
-    </select>
-  </div>
+  <section class="stats" aria-label="Library statistics">
+    <div class="stat"><strong id="totalCount">0</strong><span>全部提示词</span></div>
+    <div class="stat"><strong id="favoriteCount">0</strong><span>收藏提示词</span></div>
+    <div class="stat"><strong id="categoryCount">0</strong><span>使用分类</span></div>
+  </section>
 
-  <div id="list"></div>
+  <section class="panel" id="editorPanel">
+    <div class="panel-head"><h2 id="formHeading">＋ 添加新提示词</h2><button class="btn ghost small hidden" id="cancelEdit" type="button">取消编辑</button></div>
+    <form id="promptForm">
+      <div class="field-grid">
+        <div><label for="title">提示词名称</label><input id="title" maxlength="100" placeholder="例如：AI 英文写作助手" required></div>
+        <div><label for="category">分类</label><select id="category"><option>写作</option><option>编程</option><option>学习</option><option>工作</option><option>创意</option><option>研究</option><option>其他</option></select></div>
+      </div>
+      <label for="content">提示词内容</label>
+      <textarea id="content" maxlength="12000" placeholder="在这里输入你的 AI 提示词……" required></textarea>
+      <div class="form-actions"><button class="btn primary" id="saveButton" type="submit">保存提示词</button><button class="btn secondary" type="reset" id="resetButton">清空</button></div>
+    </form>
+    <p class="notice">隐私提示：当前版本仅将数据保存在此浏览器的本地存储中，不会自动上传到服务器。清除浏览器数据前，请先导出备份。</p>
+  </section>
+
+  <section>
+    <div class="section-title"><div><h2>我的提示词库</h2><p>搜索、筛选、收藏和管理你的提示词。</p></div></div>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="搜索名称或提示词内容…" aria-label="搜索提示词">
+      <select id="filter" aria-label="按分类筛选"><option value="全部">全部分类</option><option>写作</option><option>编程</option><option>学习</option><option>工作</option><option>创意</option><option>研究</option><option>其他</option></select>
+      <button class="btn secondary" id="favoritesOnly" type="button" aria-pressed="false">☆ 只看收藏</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn secondary" id="exportButton" type="button">导出备份 JSON</button>
+      <button class="btn secondary" id="importButton" type="button">导入 JSON</button>
+      <input class="hidden" id="importFile" type="file" accept=".json,application/json">
+      <span class="notice" id="resultCount" aria-live="polite"></span>
+    </div>
+    <div class="prompt-list" id="list" aria-live="polite"></div>
+  </section>
 </main>
-
-<footer>PromptPilot AI · Built for the open-source community.</footer>
+<footer>PromptPilot AI · Open-source prompt management · <a href="https://github.com/tanvan-creator/promptpilot-ai" target="_blank" rel="noopener noreferrer">View on GitHub</a></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-let prompts = JSON.parse(
-  localStorage.getItem("promptpilot-data") || "[]"
-);
+"use strict";
+const STORAGE_KEY = "promptpilot-data";
+let prompts = loadPrompts();
+let editingId = null;
+let favoritesOnly = false;
+let toastTimer;
 
-function save(){
-  localStorage.setItem(
-    "promptpilot-data",JSON.stringify(prompts)
-  );
+function loadPrompts(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    if(!Array.isArray(parsed)) return [];
+    return parsed.filter(p => p && typeof p === "object" && typeof p.title === "string" && typeof p.content === "string")
+      .map(p => ({id: p.id ?? Date.now()+Math.random(), title:p.title, content:p.content, category:typeof p.category==="string"?p.category:"其他", favorite:Boolean(p.favorite), updatedAt:p.updatedAt || null}));
+  }catch(error){ return []; }
 }
-
-function addPrompt(){
+function persist(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(prompts)); return true; }
+  catch(error){ showToast("保存失败：浏览器存储空间可能不足。"); return false; }
+}
+function showToast(message){
+  const el=document.getElementById("toast"); el.textContent=message; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2600);
+}
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function resetForm(){
+  editingId=null; document.getElementById("promptForm").reset();
+  document.getElementById("formHeading").textContent="＋ 添加新提示词";
+  document.getElementById("saveButton").textContent="保存提示词";
+  document.getElementById("cancelEdit").classList.add("hidden");
+}
+function render(){
+  const q=document.getElementById("search").value.trim().toLocaleLowerCase();
+  const category=document.getElementById("filter").value;
+  const filtered=prompts.filter(p=>{
+    const matchesText=(p.title+" "+p.content).toLocaleLowerCase().includes(q);
+    const matchesCategory=category==="全部" || p.category===category;
+    return matchesText && matchesCategory && (!favoritesOnly || p.favorite);
+  });
+  document.getElementById("totalCount").textContent=prompts.length;
+  document.getElementById("favoriteCount").textContent=prompts.filter(p=>p.favorite).length;
+  document.getElementById("categoryCount").textContent=new Set(prompts.map(p=>p.category)).size;
+  document.getElementById("resultCount").textContent=`显示 ${filtered.length} / ${prompts.length} 条`;
+  const list=document.getElementById("list"); list.replaceChildren();
+  if(!filtered.length){
+    const empty=document.createElement("div"); empty.className="empty";
+    const strong=document.createElement("strong"); strong.textContent=prompts.length?"没有找到匹配的提示词":"你的提示词库还是空的";
+    const p=document.createElement("span"); p.textContent=prompts.length?"试试其他关键词或分类。":"添加第一条提示词，开始建立自己的 AI 工具箱。";
+    empty.append(strong,p); list.append(empty); return;
+  }
+  filtered.forEach(p=>{
+    const card=document.createElement("article"); card.className="prompt-card";
+    const top=document.createElement("div"); top.className="card-top";
+    const titleWrap=document.createElement("div");
+    const h=document.createElement("h3"); h.textContent=p.title;
+    const tag=document.createElement("span"); tag.className="tag"; tag.textContent=p.category;
+    titleWrap.append(h,tag);
+    const fav=document.createElement("button"); fav.type="button"; fav.className="favorite"+(p.favorite?" active":""); fav.textContent=p.favorite?"★":"☆"; fav.title=p.favorite?"取消收藏":"收藏提示词"; fav.setAttribute("aria-label",fav.title);
+    fav.addEventListener("click",()=>toggleFavorite(p.id));
+    top.append(titleWrap,fav);
+    const body=document.createElement("p"); body.className="prompt-content"; body.textContent=p.content;
+    const actions=document.createElement("div"); actions.className="card-actions";
+    actions.append(
+      actionButton("复制","primary",()=>copyPrompt(p.id)),
+      actionButton("编辑","secondary",()=>editPrompt(p.id)),
+      actionButton("删除","danger",()=>deletePrompt(p.id))
+    );
+    const meta=document.createElement("div"); meta.className="card-meta"; meta.textContent=p.updatedAt?"最近更新："+new Date(p.updatedAt).toLocaleString():"";
+    card.append(top,body,actions,meta); list.append(card);
+  });
+}
+function actionButton(label,style,handler){
+  const b=document.createElement("button"); b.type="button"; b.className="btn small "+style; b.textContent=label; b.addEventListener("click",handler); return b;
+}
+function addOrUpdatePrompt(event){
+  event.preventDefault();
   const title=document.getElementById("title").value.trim();
   const content=document.getElementById("content").value.trim();
   const category=document.getElementById("category").value;
-
-  if(!title || !content){
-    alert("请填写提示词名称和内容！");
-    return;
+  if(!title || !content){showToast("请填写提示词名称和内容。");return;}
+  if(editingId!==null){
+    const index=prompts.findIndex(p=>String(p.id)===String(editingId));
+    if(index>=0) prompts[index]={...prompts[index],title,content,category,updatedAt:new Date().toISOString()};
+    showToast("提示词已更新。");
+  }else{
+    prompts.unshift({id:Date.now().toString(),title,content,category,favorite:false,updatedAt:new Date().toISOString()});
+    showToast("提示词已保存。");
   }
-
-  prompts.unshift({
-    id:Date.now(),
-    title,content,category
-  });
-
-  save();
-  document.getElementById("title").value="";
-  document.getElementById("content").value="";
-  render();
-  alert("提示词保存成功！");
+  persist(); resetForm(); render();
 }
-
-function removePrompt(id){
-  if(!confirm("确定删除这条提示词吗？")) return;
-  prompts=prompts.filter(p=>p.id!==id);
-  save();
-  render();
+function editPrompt(id){
+  const p=prompts.find(x=>String(x.id)===String(id)); if(!p)return;
+  editingId=p.id;
+  document.getElementById("title").value=p.title;
+  document.getElementById("content").value=p.content;
+  document.getElementById("category").value=p.category;
+  document.getElementById("formHeading").textContent="✎ 编辑提示词";
+  document.getElementById("saveButton").textContent="保存修改";
+  document.getElementById("cancelEdit").classList.remove("hidden");
+  document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
-
+function deletePrompt(id){
+  const p=prompts.find(x=>String(x.id)===String(id)); if(!p)return;
+  if(!confirm(`确定删除「${p.title}」吗？此操作无法撤销。`))return;
+  prompts=prompts.filter(x=>String(x.id)!==String(id));
+  if(String(editingId)===String(id))resetForm();
+  persist(); render(); showToast("提示词已删除。");
+}
+function toggleFavorite(id){
+  const p=prompts.find(x=>String(x.id)===String(id)); if(!p)return;
+  p.favorite=!p.favorite; persist(); render(); showToast(p.favorite?"已加入收藏。":"已取消收藏。");
+}
 async function copyPrompt(id){
-  const p=prompts.find(x=>x.id===id);
-  if(!p)return;
+  const p=prompts.find(x=>String(x.id)===String(id)); if(!p)return;
   try{
-    await navigator.clipboard.writeText(p.content);
-    alert("复制成功！");
-  }catch(e){
-    alert("复制失败，请检查浏览器权限。");
+    await navigator.clipboard.writeText(p.content); showToast("提示词已复制到剪贴板。");
+  }catch(error){
+    const area=document.createElement("textarea"); area.value=p.content; document.body.append(area); area.select();
+    const ok=document.execCommand("copy"); area.remove(); showToast(ok?"提示词已复制。":"复制失败，请手动选择文本复制。");
   }
 }
-
-function render(){
-  const q=document.getElementById("search").value.toLowerCase();
-  const f=document.getElementById("filter").value;
-  const list=document.getElementById("list");
-
-  const result=prompts.filter(p=>
-    (p.title+" "+p.content).toLowerCase().includes(q) &&
-    (f==="全部" || p.category===f)
-  );
-
-  if(!result.length){
-    list.innerHTML='<div class="empty">还没有提示词，试着添加第一条吧！</div>';
-    return;
-  }
-
-  list.innerHTML=result.map(p=>`
-    <article class="card">
-      <h3>${escapeHTML(p.title)}</h3>
-      <span class="tag">${escapeHTML(p.category)}</span>
-      <p class="content">${escapeHTML(p.content)}</p>
-      <div class="actions">
-        <button class="primary" onclick="copyPrompt(${p.id})">复制提示词</button>
-        <button class="danger" onclick="removePrompt(${p.id})">删除</button>
-      </div>
-    </article>
-  `).join("");
+function exportData(){
+  const payload={app:"PromptPilot AI",schemaVersion:1,exportedAt:new Date().toISOString(),prompts};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob); const a=document.createElement("a");
+  a.href=url; a.download="promptpilot-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url); showToast("备份文件已导出。");
 }
-
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  })[c]);
+function importData(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(String(reader.result));
+      const incoming=Array.isArray(data)?data:data.prompts;
+      if(!Array.isArray(incoming))throw new Error("格式不正确");
+      const valid=incoming.filter(p=>p && typeof p.title==="string" && typeof p.content==="string" && p.title.trim() && p.content.trim())
+        .map(p=>({id:Date.now().toString()+Math.random().toString(16).slice(2),title:p.title.slice(0,100),content:p.content.slice(0,12000),category:typeof p.category==="string"?p.category:"其他",favorite:Boolean(p.favorite),updatedAt:new Date().toISOString()}));
+      if(!valid.length)throw new Error("文件中没有有效提示词");
+      if(!confirm(`发现 ${valid.length} 条有效提示词。选择“确定”将合并到当前提示词库，不会覆盖现有内容。继续吗？`))return;
+      prompts=[...valid,...prompts]; persist(); render(); showToast(`成功导入 ${valid.length} 条提示词。`);
+    }catch(error){showToast("导入失败："+(error.message||"请检查 JSON 文件格式。"));}
+    finally{document.getElementById("importFile").value="";}
+  };
+  reader.onerror=()=>showToast("无法读取文件，请重试。");
+  reader.readAsText(file);
 }
-
+document.getElementById("promptForm").addEventListener("submit",addOrUpdatePrompt);
+document.getElementById("cancelEdit").addEventListener("click",resetForm);
+document.getElementById("resetButton").addEventListener("click",()=>setTimeout(resetForm,0));
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("filter").addEventListener("change",render);
+document.getElementById("favoritesOnly").addEventListener("click",event=>{
+  favoritesOnly=!favoritesOnly; event.currentTarget.setAttribute("aria-pressed",String(favoritesOnly));
+  event.currentTarget.textContent=favoritesOnly?"★ 正在查看收藏":"☆ 只看收藏"; render();
+});
+document.getElementById("exportButton").addEventListener("click",exportData);
+document.getElementById("importButton").addEventListener("click",()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change",event=>importData(event.target.files[0]));
 render();
 </script>
 </body>
